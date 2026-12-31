@@ -1,23 +1,31 @@
 import { Pressable, StyleSheet, Text, type PressableProps } from 'react-native';
+import { useTheme } from '../../theme/ThemeContext';
+import { radii } from '../../theme/tokens';
 
 type AppButtonProps = PressableProps & {
   label: string;
   tone?: 'primary' | 'secondary';
 };
 
-export function AppButton({ label, tone = 'primary', style, ...props }: AppButtonProps) {
+export function AppButton({ label, tone = 'primary', style, disabled, ...props }: AppButtonProps) {
+  const { colors } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
+      disabled={disabled}
       style={({ pressed }) => [
         styles.button,
-        tone === 'secondary' && styles.secondary,
-        pressed && styles.pressed,
+        {
+          backgroundColor: tone === 'primary' ? colors.primary : colors.surfaceMuted,
+          opacity: disabled ? 0.55 : pressed ? 0.82 : 1,
+        },
         typeof style === 'function' ? style({ pressed }) : style,
       ]}
       {...props}
     >
-      <Text style={[styles.label, tone === 'secondary' && styles.secondaryLabel]}>{label}</Text>
+      <Text style={[styles.label, { color: tone === 'primary' ? colors.onPrimary : colors.primaryStrong }]}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -25,23 +33,14 @@ export function AppButton({ label, tone = 'primary', style, ...props }: AppButto
 const styles = StyleSheet.create({
   button: {
     alignItems: 'center',
-    backgroundColor: '#177B86',
-    borderRadius: 14,
+    borderRadius: radii.md,
+    justifyContent: 'center',
+    minHeight: 48,
     paddingHorizontal: 18,
-    paddingVertical: 14,
-  },
-  secondary: {
-    backgroundColor: '#DCEEEE',
-  },
-  pressed: {
-    opacity: 0.82,
+    paddingVertical: 12,
   },
   label: {
-    color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '800',
-  },
-  secondaryLabel: {
-    color: '#177B86',
   },
 });

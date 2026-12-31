@@ -1,13 +1,16 @@
 import { StyleSheet, View, type ViewProps } from 'react-native';
+import { useTheme } from '../../theme/ThemeContext';
+import { radii, spacing } from '../../theme/tokens';
 
 export function AppCard({ style, ...props }: ViewProps) {
-  return <View style={[styles.card, style]} {...props} />;
+  const { colors } = useTheme();
+  return <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }, style]} {...props} />;
 }
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
-    padding: 18,
+    borderRadius: radii.lg,
+    borderWidth: 1,
+    padding: spacing.lg,
   },
 });

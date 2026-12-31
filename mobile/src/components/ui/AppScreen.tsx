@@ -1,10 +1,13 @@
 import { ScrollView, StyleSheet, type ScrollViewProps } from 'react-native';
+import { useTheme } from '../../theme/ThemeContext';
+import { spacing } from '../../theme/tokens';
 
 export function AppScreen({ contentContainerStyle, ...props }: ScrollViewProps) {
+  const { colors } = useTheme();
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={[styles.content, contentContainerStyle]}
+      contentContainerStyle={[styles.content, { backgroundColor: colors.background }, contentContainerStyle]}
       {...props}
     />
   );
@@ -13,8 +16,8 @@ export function AppScreen({ contentContainerStyle, ...props }: ScrollViewProps) 
 const styles = StyleSheet.create({
   content: {
     flexGrow: 1,
-    gap: 16,
-    padding: 20,
-    paddingBottom: 32,
+    gap: spacing.md,
+    padding: spacing.lg,
+    paddingBottom: 40,
   },
 });

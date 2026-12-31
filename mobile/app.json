@@ -1,12 +1,12 @@
 {
   "expo": {
-    "name": "RainWater Calculator",
-    "slug": "rainwater-calculator",
+    "name": "Native Plant Finder",
+    "slug": "native-plant-finder",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "scheme": "rainwater-calculator",
+    "scheme": "native-plant-finder",
     "plugins": [
       "expo-router"
     ],
