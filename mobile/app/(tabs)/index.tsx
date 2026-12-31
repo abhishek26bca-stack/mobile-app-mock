@@ -1,107 +1,86 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useEffect, useMemo, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
-import { EmptyState } from '../../src/components/ui/EmptyState';
-import { AppHeader } from '../../src/components/ui/AppHeader';
+import { useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { AppButton } from '../../src/components/ui/AppButton';
 import { AppCard } from '../../src/components/ui/AppCard';
-import { AppField } from '../../src/components/ui/AppField';
+import { AppHeader } from '../../src/components/ui/AppHeader';
 import { AppScreen } from '../../src/components/ui/AppScreen';
-import { LoadingIndicator } from '../../src/components/ui/LoadingIndicator';
 import { plants } from '../../src/data/plants';
 import { useTheme } from '../../src/theme/ThemeContext';
 
 const SAVED_KEY = 'native-plants-saved';
 
-export default function ExploreScreen() {
+export default function HomeScreen() {
+  const router = useRouter();
   const { colors } = useTheme();
-  const [query, setQuery] = useState('');
-  const [saved, setSaved] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [savedCount, setSavedCount] = useState(0);
 
   useEffect(() => {
     void AsyncStorage.getItem(SAVED_KEY)
-      .then((value) => setSaved(value ? (JSON.parse(value) as string[]) : []))
-      .catch(() => setSaved([]))
-      .finally(() => setLoading(false));
+      .then((value) => setSavedCount(value ? (JSON.parse(value) as string[]).length : 0))
+      .catch(() => setSavedCount(0));
   }, []);
-
-  const results = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
-    return plants.filter((plant) =>
-      [plant.commonName, plant.scientificName, plant.region, plant.habitat]
-        .some((value) => value.toLowerCase().includes(normalized)),
-    );
-  }, [query]);
-
-  async function toggleSaved(id: string) {
-    const next = saved.includes(id) ? saved.filter((value) => value !== id) : [...saved, id];
-    try {
-      await AsyncStorage.setItem(SAVED_KEY, JSON.stringify(next));
-      setSaved(next);
-    } catch {
-      Alert.alert('Unable to save', 'Try again when local storage is available.');
-    }
-  }
 
   return (
     <AppScreen>
-      <AppHeader title="Native Plant Finder" subtitle="Discover plants suited to your region" />
-      <AppField
-        label="Search native plants"
-        value={query}
-        onChangeText={setQuery}
-        placeholder="Try coneflower or prairie"
-        returnKeyType="search"
-      />
-      {loading ? (
-        <LoadingIndicator />
-      ) : results.length === 0 ? (
-        <EmptyState title="No plants found" message="Try a common name, scientific name, region, or habitat." />
-      ) : (
-        results.map((plant) => (
-          <AppCard key={plant.id}>
-            <View style={styles.plantTop}>
-              <View style={[styles.plantIcon, { backgroundColor: colors.accent }]}>
-                <Text style={styles.plantEmoji}>{plant.icon}</Text>
-              </View>
-              <View style={styles.plantCopy}>
-                <Text style={[styles.plantName, { color: colors.text }]}>{plant.commonName}</Text>
-                <Text style={[styles.scientific, { color: colors.textMuted }]}>{plant.scientificName}</Text>
-              </View>
-              <Pressable
-                accessibilityLabel={`${saved.includes(plant.id) ? 'Remove' : 'Save'} ${plant.commonName}`}
-                accessibilityRole="button"
-                onPress={() => void toggleSaved(plant.id)}
-                style={[styles.saveButton, { backgroundColor: colors.surfaceMuted }]}
-              >
-                <Text style={{ color: colors.primaryStrong }}>{saved.includes(plant.id) ? 'Saved' : 'Save'}</Text>
-              </Pressable>
-            </View>
-            <Text style={[styles.description, { color: colors.textMuted }]}>{plant.description}</Text>
-            <View style={styles.tags}>
-              <Text style={[styles.tag, { backgroundColor: colors.surfaceMuted, color: colors.primaryStrong }]}>
-                {plant.bloom}
-              </Text>
-              <Text style={[styles.tag, { backgroundColor: colors.surfaceMuted, color: colors.primaryStrong }]}>
-                {plant.habitat}
-              </Text>
-            </View>
-          </AppCard>
-        ))
-      )}
+      <AppHeader title="Native Plant Finder" subtitle="A botanical field companion" />
+      <View style={[styles.hero, { backgroundColor: colors.primary }]}>
+        <Text style={styles.heroEyebrow}>GROW WITH CONFIDENCE</Text>
+        <Text style={styles.heroTitle}>Find plants that belong in your space.</Text>
+        <Text style={styles.heroText}>Explore native choices, save favourites, and keep field observations.</Text>
+        <AppButton label="Quick search" tone="secondary" onPress={() => router.push('/explore')} />
+      </View>
+
+      <View style={styles.sectionHeading}>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>Sunlight shortcuts</Text>
+      </View>
+      <View style={styles.shortcuts}>
+        {['Full sun', 'Partial shade', 'Full shade'].map((sunlight) => (
+          <AppButton
+            key={sunlight}
+            label={sunlight}
+            tone="secondary"
+            onPress={() => router.push({ pathname: '/explore', params: { sunlight } })}
+          />
+        ))}
+      </View>
+
+      <View style={styles.sectionHeading}>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>Featured plants</Text>
+        <Text style={{ color: colors.primaryStrong }} onPress={() => router.push('/explore')}>View all</Text>
+      </View>
+      {plants.slice(0, 3).map((plant) => (
+        <AppCard key={plant.id}>
+          <Text style={[styles.plantName, { color: colors.text }]}>{plant.commonName}</Text>
+          <Text style={[styles.scientific, { color: colors.textMuted }]}>{plant.scientificName}</Text>
+          <Text style={[styles.description, { color: colors.textMuted }]}>{plant.description}</Text>
+          <AppButton label="View plant" onPress={() => router.push(`/plant/${plant.id}`)} />
+        </AppCard>
+      ))}
+
+      <View style={styles.sectionHeading}>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>Your collection</Text>
+      </View>
+      <AppCard>
+        <Text style={[styles.collectionCount, { color: colors.primaryStrong }]}>{savedCount}</Text>
+        <Text style={[styles.description, { color: colors.textMuted }]}>Favourite plants saved on this device</Text>
+        <AppButton label="Open favourites" tone="secondary" onPress={() => router.push('/saved')} />
+      </AppCard>
     </AppScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  plantTop: { alignItems: 'center', flexDirection: 'row' },
-  plantIcon: { alignItems: 'center', borderRadius: 18, height: 54, justifyContent: 'center', marginRight: 12, width: 54 },
-  plantEmoji: { fontSize: 26 },
-  plantCopy: { flex: 1 },
+  hero: { borderRadius: 24, padding: 24 },
+  heroEyebrow: { color: '#DDEBDD', fontSize: 12, fontWeight: '800', letterSpacing: 1 },
+  heroTitle: { color: '#FFFFFF', fontSize: 28, fontWeight: '900', marginTop: 8 },
+  heroText: { color: '#E7F3EA', fontSize: 15, lineHeight: 22, marginBottom: 18, marginTop: 8 },
+  sectionHeading: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 },
+  sectionTitle: { fontSize: 20, fontWeight: '800' },
+  shortcuts: { gap: 8 },
   plantName: { fontSize: 18, fontWeight: '800' },
   scientific: { fontSize: 13, fontStyle: 'italic', marginTop: 2 },
-  saveButton: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 9 },
-  description: { fontSize: 14, lineHeight: 21, marginTop: 14 },
-  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 },
-  tag: { borderRadius: 999, fontSize: 12, paddingHorizontal: 11, paddingVertical: 7 },
+  description: { fontSize: 14, lineHeight: 21, marginBottom: 14, marginTop: 8 },
+  collectionCount: { fontSize: 34, fontWeight: '900' },
 });
